@@ -29,12 +29,12 @@ import {
 import { Line } from 'react-chartjs-2';
 
 import api from '../api';
-import { getCurrentUser } from '../utils/auth';
+
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
 
 const HomePage = () => {
-  const currentUser = getCurrentUser();
+  
 
   const [kontakty, setKontakty] = useState([]);
   const [transakcje, setTransakcje] = useState([]);
@@ -85,7 +85,7 @@ const HomePage = () => {
   const chartData = useMemo(() => {
     if (!transakcje.length) return null;
 
-    const map = new Map(); // key: '2025-06', value: { income, expense }
+    const map = new Map(); 
 
     for (const t of transakcje) {
       const dateStr = t.data_dodania || t.created_at;
@@ -163,7 +163,7 @@ const HomePage = () => {
     [transakcje]
   );
 
-  // ✅ Стиль KPI-карт як на інших вкладках
+  // styl kart
   const kpiCardSx = {
     p: 2.5,
     borderRadius: 3,
@@ -214,7 +214,7 @@ const HomePage = () => {
           </Paper>
         )}
 
-        {/* ✅ KPI cards (jak w innych zakładkach) */}
+        {/* KPI karty  */}
         <Grid container spacing={2} mb={3}>
           <Grid item xs={12} sm={6} md={3}>
             <Paper

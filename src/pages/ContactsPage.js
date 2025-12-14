@@ -169,7 +169,7 @@ const ContactsPage = () => {
     }
   };
 
-  // === AUTOCOMPLETE FIRM ===
+  // AUTOCOMPLETE FIRM 
   const searchFirmy = async (value) => {
     const q = value.trim();
     if (q.length < 2) {
@@ -189,7 +189,7 @@ const ContactsPage = () => {
     }
   };
 
-  // === EKSPORT CSV ===
+  // EKSPORT CSV 
   const handleExportKontakty = () => {
     const base = api.defaults.baseURL || 'http://localhost:5000';
     const url = `${base.replace(/\/$/, '')}/api/kontakty/export/csv`;
@@ -203,10 +203,8 @@ const ContactsPage = () => {
   try {
     setErrMsg('');
 
-    // читаємо файл як текст
     const text = await file.text();
 
-    // розбиваємо на рядки, прибираємо порожні
     const lines = text
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -217,10 +215,7 @@ const ContactsPage = () => {
       return;
     }
 
-    // перший рядок – заголовок
     const dataLines = lines.slice(1);
-
-    // у твоєму eksporcie: Imię i nazwisko;E-mail;Telefon;Firma;Data dodania
     const contacts = dataLines
       .map((line) => {
         const parts = line.split(';');
@@ -229,7 +224,6 @@ const ContactsPage = () => {
         );
         return { imie_nazwisko, email, telefon, firma };
       })
-      // вимагаємо хоча б ім'я+прізвище та email
       .filter((c) => c.imie_nazwisko && c.email);
 
     if (!contacts.length) {
@@ -237,10 +231,8 @@ const ContactsPage = () => {
       return;
     }
 
-    // відправляємо на backend
     const { data } = await api.post('/api/kontakty/import', { contacts });
 
-    // перезавантажуємо список контактів, щоб мати правильні ID
     const refreshed = await api.get('/api/kontakty');
     setKontakty(refreshed.data || []);
 
@@ -253,7 +245,6 @@ const ContactsPage = () => {
       setErrMsg('Nie udało się zaimportować kontaktów z pliku CSV.');
     }
   } finally {
-    // очищаємо value, щоб можна було вибрати той самий файл ще раз
     event.target.value = '';
   }
 };
@@ -268,7 +259,6 @@ const withoutCompany = totalContacts - withCompany;
       sx={{
         minHeight: '100vh',
         py: 3,
-        // інший фон залежно від теми
         background: isDark
           ? 'radial-gradient(circle at top, #1f2937 0%, #020617 55%, #000000 100%)'
           : 'linear-gradient(180deg, #f0f4ff 0%, #f5f5f5 40%)',
@@ -309,7 +299,7 @@ const withoutCompany = totalContacts - withCompany;
 
   {isAdmin && (
     <>
-      {/* прихований input для файлу */}
+      {/* input plików*/}
       <input
         type="file"
         accept=".csv"
@@ -328,14 +318,14 @@ const withoutCompany = totalContacts - withCompany;
 </Box>
 </Box>
 
-        {/* karty jak w Transakcjach */}
+        {/* karty kpi */}
         <Box
   mb={3}
   display="grid"
   gridTemplateColumns={{ xs: '1fr', md: 'repeat(3, 1fr)' }}
   gap={2}
 >
-  {/* Łącznie kontaktów */}
+  {/* karta 1 */}
   <Paper
     sx={{
       p: 2.5,
@@ -459,7 +449,7 @@ const withoutCompany = totalContacts - withCompany;
           </Alert>
         )}
 
-        {/* FILTR SZUKANIA */}
+        {/* Filtry */}
         <Collapse in={pokazFiltry}>
           <Paper
             sx={{
@@ -483,7 +473,7 @@ const withoutCompany = totalContacts - withCompany;
           </Paper>
         </Collapse>
 
-        {/* FORMULARZ */}
+        {/* Formularz */}
     <Paper
   sx={{
     p: 2,
@@ -496,9 +486,9 @@ const withoutCompany = totalContacts - withCompany;
     {trybEdycji ? 'Edytuj kontakt' : 'Dodaj nowy kontakt'}
   </Typography>
 
-  {/* один контейнер-колонка */}
+  {}
   <Box display="flex" flexDirection="column" gap={2}>
-    {/* рядок з полями */}
+    {}
     <Box display="flex" gap={2} flexWrap="wrap">
       <TextField
         label="Imię i nazwisko"
@@ -526,7 +516,7 @@ const withoutCompany = totalContacts - withCompany;
         sx={{ minWidth: 200 }}
       />
 
-      {/* Firma + sugestie — залишаємо як було */}
+      {}
       <Box sx={{ position: 'relative', minWidth: 260 }}>
         <TextField
           fullWidth
@@ -589,13 +579,13 @@ const withoutCompany = totalContacts - withCompany;
       </Box>
     </Box>
 
-    {/* кнопки під полями, але справа */}
+    {}
     <Box
       sx={{
         display: 'flex',
         alignItems: 'center',
         gap: 1,
-        alignSelf: 'flex-end', // притискає весь блок до правого краю
+        alignSelf: 'flex-end', 
       }}
     >
       <Button variant="contained" onClick={handleSubmit}>
@@ -607,7 +597,7 @@ const withoutCompany = totalContacts - withCompany;
     </Box>
   </Box>
 </Paper>
-                {/* TABELA */}
+                {/* Tabela*/}
         <Table sx={{ mt: 1 }}>
           <TableHead>
             <TableRow>

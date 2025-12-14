@@ -6,11 +6,10 @@ const bcrypt = require('bcrypt');
 const nodemailer = require('nodemailer');
 require('dotenv').config();
 
-// ЯКЩО у вас у таблиці users колонка називається ІНАКШЕ (напр. 'password_hash'),
-// змініть нижче на 'password_hash' або додайте PASSWORD_COLUMN у .env
+
 const PASSWORD_COLUMN = process.env.PASSWORD_COLUMN || 'password';
 
-// Прямий SMTP – стабільніше, ніж service:'gmail'
+// SMTP
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 465,          // якщо у мережі блокується 465 – спробуйте 587 + secure:false
@@ -21,7 +20,7 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-// Перевірка SMTP під час старту
+// Sprawdzenie SMTP
 transporter.verify((err, success) => {
   if (err) {
     console.error('SMTP VERIFY ERROR:', err);
@@ -60,7 +59,7 @@ router.post('/', async (req, res) => {
 
       try {
         await transporter.sendMail({
-          from: process.env.EMAIL_USER,   // має збігатися з EMAIL_USER
+          from: process.env.EMAIL_USER,  
           to: email,
           subject: 'Reset hasła do systemu CRM',
           text: `Twoje nowe hasło: ${newPassword}`

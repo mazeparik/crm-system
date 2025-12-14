@@ -51,9 +51,9 @@ const isAdmin = role === 'admin';
   const [filtr, setFiltr] = useState({
     od: '',
     do: '',
-    status: 'wszystkie', // wszystkie | oczekująca | zrealizowana | anulowana
-    rodzaj: 'wszystkie', // wszystkie | zarobek | wydatek
-    kontakt_id: 'wszyscy', // wszyscy | <id>
+    status: 'wszystkie', 
+    rodzaj: 'wszystkie', 
+    kontakt_id: 'wszyscy', 
   });
 
   const [formularz, setFormularz] = useState({
@@ -69,11 +69,11 @@ const isAdmin = role === 'admin';
   const [edytowanaId, setEdytowanaId] = useState(null);
   const [errMsg, setErrMsg] = useState('');
 
-  // pliki: { [transakcjaId]: [ {id, original_name, url,...}, ... ] }
+  
   const [pliki, setPliki] = useState({});
   const [uploadingId, setUploadingId] = useState(null);
 
-  // === startowe ładowanie danych ===
+  
   useEffect(() => {
     const load = async () => {
       try {
@@ -98,7 +98,7 @@ const isAdmin = role === 'admin';
     window.open(url, '_blank');
   };
 
-  // === filtrowana lista (po stronie klienta) ===
+  
   const widok = useMemo(() => {
     let rows = [...transakcje];
 
@@ -124,7 +124,7 @@ const isAdmin = role === 'admin';
     return rows;
   }, [transakcje, filtr]);
 
-  // === suma bieżącej listy (zarobki / wydatki / bilans) ===
+  
   const { sumaZarobek, sumaWydatek, bilans } = useMemo(() => {
     let zar = 0;
     let wyd = 0;
@@ -137,7 +137,7 @@ const isAdmin = role === 'admin';
     return { sumaZarobek: zar, sumaWydatek: wyd, bilans: zar - wyd };
   }, [widok]);
 
-  // === formularz ===
+  
   const resetujFormularz = () => {
     setFormularz({
       opis: '',
@@ -221,7 +221,7 @@ const isAdmin = role === 'admin';
     }
   };
 
-  // === pliki ===
+  
   const zaladujPliki = async (transakcjaId) => {
     try {
       const { data } = await api.get(`/api/transakcje/${transakcjaId}/pliki`);
@@ -267,7 +267,7 @@ const isAdmin = role === 'admin';
   }
 };
 
-  // pomocnicze
+  
   const statusChipColor = (status) => {
     switch (status) {
       case 'zrealizowana':
@@ -296,8 +296,7 @@ const isAdmin = role === 'admin';
       return;
     }
 
-    // zakładamy format z eksportu:
-    // Tytuł;Kwota;Status;Rodzaj;Data dodania;Kontakt
+    
     const dataLines = lines.slice(1);
 
     const transactions = dataLines
@@ -308,7 +307,7 @@ const isAdmin = role === 'admin';
         );
         return { tytul, kwota, status, rodzaj, data_dodania };
       })
-      .filter((t) => t.tytul && t.kwota); // minimalne wymagania
+      .filter((t) => t.tytul && t.kwota); 
 
     if (!transactions.length) {
       alert('Nie udało się odczytać żadnych transakcji z pliku CSV.');
@@ -319,7 +318,7 @@ const isAdmin = role === 'admin';
       transactions,
     });
 
-    // odświeżamy listę
+    
     const refreshed = await api.get('/api/transakcje');
     setTransakcje(refreshed.data || []);
 
@@ -777,10 +776,10 @@ const balance = incomeSum - expenseSum;
                 <TableCell>{(t.data_dodania || '').slice(0, 10)}</TableCell>
                 <TableCell>{kontakt?.imie_nazwisko || '—'}</TableCell>
 
-                {/* KOLUMNA PLIKÓW */}
+                {/* Kolumna plików */}
                 <TableCell>
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-    {/* Іконки: dodaj plik + odśwież */}
+    {/* dodaj plik + odśwież */}
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <Tooltip
         title={uploadingId === t.id ? 'Wysyłanie pliku…' : 'Dodaj plik'}
@@ -819,7 +818,7 @@ const balance = incomeSum - expenseSum;
       </Tooltip>
     </Box>
 
-    {/* Список файлів з хрестиком */}
+    {/* Lista plików */}
     {listaPlikow.length > 0 && (
       <Box
         sx={{

@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('../db');
 const bcrypt = require('bcrypt');
 const nodemailer = require('nodemailer');
-require('dotenv').config(); // pozwala czytać dane z .env
+require('dotenv').config(); 
 
 // Konfiguracja transportera e-mail (z .env)
 const transporter = nodemailer.createTransport({

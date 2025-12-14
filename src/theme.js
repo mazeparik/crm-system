@@ -7,8 +7,8 @@ export const theme = (mode='light') => createTheme({
     primary:{ main:'#2563eb' },
     secondary:{ main:'#7c3aed' },
     background:{
-      default: mode==='dark' ? '#0f172a' : '#f5f7fb', // фон всього body
-      paper:    mode==='dark' ? '#111827' : '#ffffff' // фон Paper / Card
+      default: mode==='dark' ? '#0f172a' : '#f5f7fb', 
+      paper:    mode==='dark' ? '#111827' : '#ffffff' 
     }
   },
   shape:{ borderRadius:12 },

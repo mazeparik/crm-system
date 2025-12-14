@@ -11,7 +11,6 @@ const OC_API_KEY = process.env.OPENCORP_API_KEY || '';
 function callOpenCorporates(query, res) {
   const q = (query || '').trim();
 
-  // менше 2 символів – не чіпаємо API, просто порожній список
   if (!q || q.length < 2) {
     return res.json([]);
   }
@@ -38,7 +37,7 @@ function callOpenCorporates(query, res) {
       });
 
       ocRes.on('end', () => {
-        // якщо OpenCorporates повернув не 2xx – виводимо це явно
+        
         if (ocRes.statusCode < 200 || ocRes.statusCode >= 300) {
           console.error(
             'OpenCorporates non-2xx:',

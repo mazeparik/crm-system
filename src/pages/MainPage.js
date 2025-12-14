@@ -16,14 +16,12 @@ import {
 
 import api from '../api';
 
-// pages
 import HomePage from './HomePage';
 import ContactsPage from './ContactsPage';
 import TransactionsPage from './TransactionsPage';
 import TasksPage from './TasksPage';
 import ReportsPage from './ReportsPage';
 
-// icons
 import MenuIcon from '@mui/icons-material/Menu';
 import HomeIcon from '@mui/icons-material/Home';
 import ContactsIcon from '@mui/icons-material/Contacts';
@@ -37,20 +35,17 @@ const MainPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [me, setMe] = useState(null); // { email, role }
+  const [me, setMe] = useState(null); 
   const [loading, setLoading] = useState(true);
 
-  // sidebar
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // add-user dialog
   const [addUserOpen, setAddUserOpen] = useState(false);
   const [newUserEmail, setNewUserEmail] = useState('');
   const [addUserLoading, setAddUserLoading] = useState(false);
   const [addUserError, setAddUserError] = useState('');
   const [addUserSuccess, setAddUserSuccess] = useState('');
 
-  // ---- load session (/api/me) ----
   useEffect(() => {
     let alive = true;
 
@@ -98,7 +93,7 @@ const MainPage = () => {
     try {
       await api.post('/api/logout');
     } catch (_) {
-      // ignore
+      
     } finally {
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userEmail');
@@ -107,7 +102,6 @@ const MainPage = () => {
     }
   };
 
-  // ---- add user dialog ----
   const handleOpenAddUser = () => {
     setAddUserError('');
     setAddUserSuccess('');
@@ -173,7 +167,7 @@ const MainPage = () => {
     </Dialog>
   );
 
-  // ---- menu items ----
+  // menu 
   const items = useMemo(
     () => [
       { to: '/dashboard', label: 'Home', icon: <HomeIcon fontSize="small" /> },
@@ -186,7 +180,6 @@ const MainPage = () => {
   );
 
   const isActive = (to) => {
-    // exact for /dashboard, prefix for others
     if (to === '/dashboard') return location.pathname === '/dashboard';
     return location.pathname.startsWith(to);
   };
@@ -195,7 +188,7 @@ const MainPage = () => {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f3f4f6' }}>
-      {/* SIDEBAR (fixed height, NO outer scroll; only menu area scrolls) */}
+      {/* SIDEBAR */}
       <Box
         sx={{
           width: sidebarOpen ? 260 : 76,
@@ -239,7 +232,7 @@ const MainPage = () => {
           )}
         </Box>
 
-        {/* MENU (scrollable area if needed) */}
+        {/* MENU */}
         <Box
           sx={{
             flex: 1,
@@ -314,7 +307,7 @@ const MainPage = () => {
           </Box>
         </Box>
 
-        {/* FOOTER (always visible, NO scroll to reach) */}
+        {/* FOOTER */}
         <Box
           sx={{
             flexShrink: 0,
@@ -395,9 +388,9 @@ const MainPage = () => {
         </Box>
       </Box>
 
-      {/* MAIN CONTENT */}
+      {/* MAIN */}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        {/* TOP BAR (профіль справа зверху як на скріні) */}
+        {}
 <Box
   sx={{
     position: 'sticky',

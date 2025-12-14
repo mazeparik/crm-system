@@ -13,13 +13,13 @@ const App = () => {
   return (
     <Router>
       <Routes>
-        {/* Екран логіну / реєстрації */}
+        {/*Login*/}
         <Route path="/" element={<AuthPage />} />
         <Route path="/register" element={<RegisterForm />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
 
-        {/* Захищений дашборд */}
+        {/* Dashboard*/}
         <Route
           path="/dashboard/*"
           element={

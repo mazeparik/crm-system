@@ -19,7 +19,6 @@ import {
   Alert,
   Chip,
   Collapse,
-  Stack,
 } from '@mui/material';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
@@ -27,23 +26,23 @@ import AssignmentIcon from '@mui/icons-material/Assignment';
 import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import api from '../api';
-import { getCurrentUser } from '../utils/auth';
 
-// ten sam kolor statusów jak wcześniej
+
+
 const statusColor = (s) =>
   s === 'wykonane' ? 'success' : s === 'oczekujące' ? 'warning' : 'default';
 
 const formatDate = (d) => (d ? String(d).slice(0, 10) : '');
 
 const TasksPage = () => {
-  const [zadania, setZadania] = useState([]);      // LISTA PO FILTRACH (widok)
-  const [allZadania, setAllZadania] = useState([]); // pełna lista z bazy
+  const [zadania, setZadania] = useState([]);      
+  const [allZadania, setAllZadania] = useState([]); 
   const [kontakty, setKontakty] = useState([]);
   const [errMsg, setErrMsg] = useState('');
   const role = localStorage.getItem('userRole');
 const isAdmin = role === 'admin';
 
-  // FORM (Tytuł – trzymamy jako tytul, ale wysyłamy też jako "opis" dla zgodności)
+  // Form
   const [form, setForm] = useState({
     tytul: '',
     status: 'oczekujące',
@@ -53,17 +52,17 @@ const isAdmin = role === 'admin';
   const [trybEdycji, setTrybEdycji] = useState(false);
   const [edytowaneId, setEdytowaneId] = useState(null);
 
-  // filtry (bez q — uproszczona wersja, ale można łatwo dodać)
+  // filtry 
   const [filtr, setFiltr] = useState({
     od: '',
     do: '',
-    status: 'wszystkie',   // wszystkie | oczekujące | wykonane
-    kontakt_id: 'wszyscy', // wszyscy | <id>
+    status: 'wszystkie',   
+    kontakt_id: 'wszyscy', 
   });
 
   const [pokazFiltry, setPokazFiltry] = useState(false);
 
-  // ---------- ŁADOWANIE DANYCH ----------
+  // Ładowanie danych 
 
   const applyFilterLogic = (rows, filtr) => {
     const { od, do: do_, status, kontakt_id } = filtr;
@@ -99,7 +98,7 @@ const isAdmin = role === 'admin';
 
   useEffect(() => {
     loadAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, []);
 
   const applyFilters = () => {
@@ -117,7 +116,7 @@ const isAdmin = role === 'admin';
     setZadania(applyFilterLogic(allZadania, reset));
   };
 
-  // ---------- FORMULARZ ----------
+  // Formularz
 
   const resetForm = () => {
     setForm({
@@ -186,9 +185,9 @@ const isAdmin = role === 'admin';
     }
   };
 
-  // ---------- PODSUMOWANIA (JAK W STARYM KODZIE) ----------
+  // Podsumowanie
 
-  // summary – liczone z ZADANIA (czyli z aktualnego widoku po filtrach),
+  // summary – liczone z ZADANIA ,
   // tak jak w starym TasksPage
   const summary = useMemo(() => {
     const total = zadania.length;
@@ -233,7 +232,7 @@ const wykonaneCount = zadania.filter((z) => z.status === 'wykonane').length;
         </Button>
       </Box>
 
-      {/* KARTY PODSUMOWANIA – skopiowane stylistycznie ze starego kodu */}
+      {/* KARTY PODSUMOWANIA  */}
       <Box
   mb={3}
   display="grid"
@@ -364,7 +363,7 @@ const wykonaneCount = zadania.filter((z) => z.status === 'wykonane').length;
         </Alert>
       )}
 
-      {/* FILTRY – тепер у Collapse */}
+      {/* FILTRY  */}
       <Collapse in={pokazFiltry}>
         <Paper sx={{ p: 2, mb: 2 }}>
           <Box display="flex" gap={2} flexWrap="wrap">
@@ -488,7 +487,7 @@ const wykonaneCount = zadania.filter((z) => z.status === 'wykonane').length;
         </Box>
       </Paper>
 
-      {/* TABELА – już w nowym formacie */}
+      {/* TABELА  */}
       <Table>
         <TableHead>
           <TableRow>

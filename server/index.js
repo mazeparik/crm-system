@@ -14,7 +14,7 @@ const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
 
-// ---------- MySQL (mysql2 callback API; без промісів) ----------
+// MySQL 
 const mysql = require('mysql2');
 const db = mysql.createPool({
   host:     process.env.DB_HOST,
@@ -35,10 +35,10 @@ db.getConnection((err, conn) => {
   }
 });
 
-// зручний хелпер
+// helper
 function q(sql, params, cb) { db.query(sql, params, cb); }
 
-// ---------- AUTH MIDDLEWARE (rola z req.session.user) ----------
+// Auth middleware
 function requireAuth(req, res, next) {
   if (!req.session || !req.session.user) {
     return res.status(401).json({ error: 'NOT_AUTHENTICATED' });
@@ -56,7 +56,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// одноразовий seed ролі admin (за EMAIL з .env)
+
 if (process.env.ADMIN_EMAIL) {
   q(
     'UPDATE users SET role="admin" WHERE email=?',
@@ -75,7 +75,7 @@ if (process.env.ADMIN_EMAIL) {
 
 const app = express();
 
-// ---------- Upload plików ----------
+// Upload plików 
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -112,10 +112,10 @@ const upload = multer({
   },
 });
 
-// статична папка для pobierania plików
+// folder dla pobierania plików
 app.use('/uploads', express.static(uploadDir));
 
-// ---------- Middlewares ----------
+//  Middlewares 
 app.use(cors({
   origin: 'http://localhost:3000',
   credentials: true,
@@ -141,12 +141,12 @@ app.use(session({
 
 app.use('/api/firmy', firmyRouter);
 
-// ---------- Health ----------
+// Health checker
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
-// ===================================================================
-//                              KONTAKTY
-// ===================================================================
+
+// Kontakty
+
 app.get('/api/kontakty', requireAuth, (_req, res) => {
   const sql = `
     SELECT id, imie_nazwisko, email, telefon, firma, created_at
@@ -215,10 +215,8 @@ app.delete('/api/kontakty/:id', requireAdmin, (req, res) => {
   );
 });
 
-// ===================================================================
-//                      EKSPORT KONTAKTÓW (CSV)
-// GET /api/kontakty/export/csv
-// ===================================================================
+
+// Eksport kontaktów CSV
 app.get('/api/kontakty/export/csv', (_req, res) => {
   const sql = `
     SELECT id, imie_nazwisko, email, telefon, firma, created_at
@@ -265,7 +263,7 @@ app.get('/api/kontakty/export/csv', (_req, res) => {
   });
 });
 
-// IMPORT KONTAKTÓW Z CSV (JSON z frontu)
+// Import kontaktów CSV
 app.post('/api/kontakty/import', (req, res) => {
   // Tylko admin może importować
   if (!req.session.user || req.session.user.role !== 'admin') {
@@ -304,9 +302,7 @@ app.post('/api/kontakty/import', (req, res) => {
   });
 });
 
-// ===================================================================
-//                               ZADANIA  (opis ⇄ tytul)
-// ===================================================================
+// Zadania
 app.get('/api/zadania', requireAuth, (_req, res) => {
   const sql = `
     SELECT z.id,
@@ -383,12 +379,8 @@ app.delete('/api/zadania/:id', requireAdmin, (req, res) => {
   );
 });
 
-// ===================================================================
-//                         TRANSAKCJE  (opis ⇄ tytul + дата)
-// ===================================================================
-// ===================================================================
-//                         TRANSAKCJE  (opis ⇄ tytul + дата)
-// ===================================================================
+
+// Transakcje
 
 app.get('/api/transakcje', requireAuth, (_req, res) => {
   const sql = `
@@ -425,7 +417,7 @@ app.post('/api/transakcje', requireAuth, (req, res) => {
   const dokument_url = req.body.dokument_url || null;
   const dateVal      = req.body.data_dodania
     ? String(req.body.data_dodania).slice(0, 10)
-    : null; // якщо не передано – дамо CURRENT_DATE в SQL
+    : null; 
 
   const sql = `
     INSERT INTO transakcje
@@ -511,7 +503,7 @@ app.delete('/api/transakcje/:id', requireAdmin, (req, res) => {
 
 
 
-// фільтр за датами
+// filtracja po dacie
 app.get('/api/transakcje/filtr', requireAuth, (req, res) => {
   const { od, do: do_ } = req.query;
   if (!od || !do_) {
@@ -540,7 +532,6 @@ app.get('/api/transakcje/filtr', requireAuth, (req, res) => {
 });
 
 
-// POST /api/transakcje/:id/plik  (pole "file")
 app.post('/api/transakcje/:id/plik', requireAuth, upload.single('file'), (req, res) => {
   const transakcjaId = parseInt(req.params.id, 10);
   if (!transakcjaId || !req.file) {
@@ -573,7 +564,7 @@ app.post('/api/transakcje/:id/plik', requireAuth, upload.single('file'), (req, r
   );
 });
 
-// GET /api/transakcje/:id/pliki  → lista plików danej transakcji
+//lista plików danej transakcji
 app.get('/api/transakcje/:id/pliki', requireAuth, (req, res) => {
   const transakcjaId = parseInt(req.params.id, 10);
   if (!transakcjaId) return res.json([]);
@@ -602,7 +593,7 @@ app.delete('/api/transakcje/pliki/:id', requireAuth, (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!id) return res.status(400).json({ error: 'BAD_ID' });
 
-  // najpierw pobierz nazwę pliku
+  // pobieranie nazwy plików
   q('SELECT filename FROM transakcje_pliki WHERE id=?', [id], (err, rows) => {
     if (err) {
       console.error('SQL error (select plik):', err);
@@ -614,14 +605,14 @@ app.delete('/api/transakcje/pliki/:id', requireAuth, (req, res) => {
 
     const filename = rows[0].filename;
 
-    // usuń rekord z bazy
+    //usuń rekord z bazy
     q('DELETE FROM transakcje_pliki WHERE id=?', [id], (err2) => {
       if (err2) {
         console.error('SQL error (delete plik):', err2);
         return res.status(500).json({ error: 'SQL_ERROR' });
       }
 
-      // spróbuj usunąć fizyczний plik (без paniki jak się nie uda)
+      
       const fullPath = path.join(uploadDir, filename);
       fs.unlink(fullPath, (fsErr) => {
         if (fsErr && fsErr.code !== 'ENOENT') {
@@ -634,10 +625,7 @@ app.delete('/api/transakcje/pliki/:id', requireAuth, (req, res) => {
   });
 });
 
-// ===================================================================
-//                         AGREGACJA для графіків
-// ===================================================================
-// GET /api/transakcje/agregacja?tryb=dzienne|miesieczne|roczne&typ=zarobki|wydatki&od=YYYY-MM-DD&do=YYYY-MM-DD&rok=YYYY
+// Agregacja do wykresów
 app.get('/api/transakcje/agregacja', requireAuth, (req, res) => {
   const tryb = String(req.query.tryb || 'miesieczne').toLowerCase();
   const typ  = String(req.query.typ  || 'zarobki').toLowerCase(); // zarobki|wydatki
@@ -717,10 +705,8 @@ app.get('/api/transakcje/agregacja', requireAuth, (req, res) => {
   );
 });
 
-// ===================================================================
-//                      EKSPORT TRANSAKCJI (CSV)
-// GET /api/transakcje/export/csv
-// ===================================================================
+
+// Eksport transakcki CSV
 app.get('/api/transakcje/export/csv', (_req, res) => {
   const sql = `
     SELECT 
@@ -799,8 +785,6 @@ const handleImportTransakcje = async (event) => {
       return;
     }
 
-    // zakładamy format z eksportu:
-    // Tytuł;Kwota;Status;Rodzaj;Data dodania;Kontakt
     const dataLines = lines.slice(1);
 
     const transactions = dataLines
@@ -811,7 +795,7 @@ const handleImportTransakcje = async (event) => {
         );
         return { tytul, kwota, status, rodzaj, data_dodania };
       })
-      .filter((t) => t.tytul && t.kwota); // minimalne wymagania
+      .filter((t) => t.tytul && t.kwota); 
 
     if (!transactions.length) {
       setError &&
@@ -823,7 +807,6 @@ const handleImportTransakcje = async (event) => {
       transactions,
     });
 
-    // odświeżamy listę z backendu
     const refreshed = await api.get('/api/transakcje');
     setTransakcje(refreshed.data || []);
 
@@ -843,9 +826,7 @@ const handleImportTransakcje = async (event) => {
 };
 
 
-// ===================================================================
-//                                 RAPORTY (картки)
-// ===================================================================
+// Raporty
 app.get('/api/reports', requireAuth, (_req, res) => {
   q('SELECT SUM(kwota) AS suma FROM transakcje', [], (e1, r1) => {
     if (e1) return res.status(500).json({ error: 'SQL_ERROR' });
@@ -871,9 +852,8 @@ app.get('/api/reports', requireAuth, (_req, res) => {
   });
 });
 
-// ===================================================================
-//                                 AUTH
-// ===================================================================
+
+// Auth
 app.post('/api/register', requireAdmin, async (req, res) => {
   const { email } = req.body || {};
   if (!email) return res.status(400).json({ error: 'MISSING_EMAIL' });
@@ -881,7 +861,7 @@ app.post('/api/register', requireAdmin, async (req, res) => {
   try {
     const plain = Math.random().toString(36).slice(-8);
     const hash = await bcrypt.hash(plain, 10);
-    const role = 'user'; // усі нові користувачі як user (admin задаємо через ADMIN_EMAIL або ręcznie)
+    const role = 'user'; 
 
     q(
       `INSERT INTO users (email, password, role) VALUES (?,?,?)`,
@@ -950,7 +930,7 @@ app.post('/api/logout', (req, res) => {
   req.session?.destroy(() => res.json({ ok: true }));
 });
 
-// ---------- global error guard ----------
+// global error guard 
 app.use((err, _req, res, _next) => {
   if (err) {
     // limity/typ pliku
@@ -966,7 +946,7 @@ app.use((err, _req, res, _next) => {
   if (!res.headersSent) res.status(500).json({ error: 'INTERNAL' });
 });
 
-// ---------- START ----------
+// START 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () =>
   console.log(`🚀 Serwer działa na http://localhost:${PORT}`)

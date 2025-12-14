@@ -8,7 +8,7 @@ const RegisterForm = () => {
   const [status, setStatus] = useState('');
   const navigate = useNavigate();
 
-  // Frontend guard – тільки admin може тут бути
+  
   useEffect(() => {
     const user = getCurrentUser();
     if (!user || user.role !== 'admin') {
